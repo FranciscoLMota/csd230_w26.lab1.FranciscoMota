@@ -13,6 +13,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -26,18 +27,14 @@ public class Application implements CommandLineRunner {
 	private final ProductEntityRepository productRepository;
 	private final CartEntityRepository cartRepository;
 	private final UserEntityRepository userRepository;
-	private final PasswordEncoder passwordEncoder;
 
 
 	public Application(ProductEntityRepository productRepository,
 	                   CartEntityRepository cartRepository,
-	                   UserEntityRepository userRepository,
-	                   PasswordEncoder passwordEncoder
-	) {
+	                   UserEntityRepository userRepository) {
 		this.productRepository = productRepository;
 		this.cartRepository = cartRepository;
 		this.userRepository = userRepository;
-		this.passwordEncoder = passwordEncoder;
 	}
 
 
@@ -113,12 +110,12 @@ public class Application implements CommandLineRunner {
 
 
 		// Admin User (Can Add/Edit/Delete)
-		UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+		UserEntity admin = new UserEntity("admin", new BCryptPasswordEncoder().encode("admin"), "ADMIN");
 		userRepository.save(admin);
 
 
 		// Regular User (Can only View/Buy)
-		UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+		UserEntity user = new UserEntity("user", new BCryptPasswordEncoder().encode("user"), "USER");
 		userRepository.save(user);
 
 
@@ -126,8 +123,12 @@ public class Application implements CommandLineRunner {
 
 
 	}
-
 	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+@Bean
 	public WebMvcConfigurer corsConfigurer() {
 		return new WebMvcConfigurer() {
 			@Override
@@ -138,3 +139,4 @@ public class Application implements CommandLineRunner {
 	}
 
 }
+
