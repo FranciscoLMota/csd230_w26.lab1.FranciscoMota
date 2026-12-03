@@ -12,15 +12,17 @@ import java.util.List;
 import org.springframework.security.core.GrantedAuthority;
 import java.util.Collection;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 public class JwtUtil {
-    private final String secret_key = "mysecretkey";
+    private final String secret_key;
     private long accessTokenValidity = 60*60*1000;
     private final JwtParser jwtParser;
     private final String TOKEN_HEADER = "Authorization";
     private final String TOKEN_PREFIX = "Bearer ";
-    public JwtUtil(){
+    public JwtUtil(@Value("${app.jwt.secret}") String secretKey){
+        this.secret_key = secretKey;
         this.jwtParser = Jwts.parser().setSigningKey(secret_key);
     }
     //    public String createToken(User user) {
@@ -28,7 +30,7 @@ public class JwtUtil {
 //        claims.put("firstName",user.getFirstName());
 //        claims.put("lastName",user.getLastName());
 //        Date tokenCreateTime = new Date();
-//        Date tokenValidity = new Date(tokenCreateTime.getTime() + accessTokenValidity);
+//        Date tokenValidity = new Datefr   (tokenCreateTime.getTime() + accessTokenValidity);
 //        return Jwts.builder()
 //                .setClaims(claims)
 //                .setExpiration(tokenValidity)

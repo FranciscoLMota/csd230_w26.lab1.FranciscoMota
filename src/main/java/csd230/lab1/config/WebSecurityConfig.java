@@ -21,6 +21,9 @@ import org.springframework.http.HttpStatus; // NEW
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import java.util.Arrays;
 
 import java.util.List;
 
@@ -43,7 +46,8 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+        boolean render = environment.acceptsProfiles(Profiles.of("render"));
         http
                 .authorizeHttpRequests((requests) -> requests
                         // 1. Allow public access to specific endpoints
@@ -73,6 +77,18 @@ public class WebSecurityConfig {
 //                        .anyRequest().authenticated()
 
                         // TEMPORARY: early React exercises only; restore protection in 2.12
+                                .requestMatchers(request -> render && request.getRequestURI().startsWith("/h2-console")).denyAll()
+                                .requestMatchers(request -> render
+                                        && ("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod()))
+                                        && (Arrays.asList(RenderSpaConfig.DOCUMENT_PATHS).contains(request.getRequestURI())
+                                        || request.getRequestURI().equals("/index.html")
+                                        || request.getRequestURI().equals("/favicon.svg")
+                                        || request.getRequestURI().equals("/icons.svg")
+                                        || request.getRequestURI().startsWith("/assets/"))).permitAll()
+
+// KEEP all existing rules, including the original .anyRequest().authenticated(),
+// JWT filter, API error handling, MVC form login/logout and CSRF configuration.
+
                                 .requestMatchers("/api/rest/auth/**").permitAll()
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/rest/carts/mine").hasAnyRole("USER", "ADMIN")
