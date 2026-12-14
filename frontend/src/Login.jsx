@@ -16,11 +16,11 @@ export default function Login() {
         try {
             const response = await api.post('/auth/login', { username, password });
             login(response.data.token); // Storage is synchronized before navigating.
-            navigate('/inventory/book', { replace: true });
+            navigate('/', { replace: true });
         } catch (err) { setError(err.response?.data?.message || err.message); }
         finally { setPending(false); }
     }
-    if (token) return <Navigate to="/inventory/book" replace />;
+    if (token) return <Navigate to="/" replace />;
     return (
         <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 py-10 text-zinc-100">
             <section className="w-full max-w-md border border-zinc-800 bg-zinc-900 shadow-2xl" aria-labelledby="sign-in-title">
@@ -48,5 +48,4 @@ export default function Login() {
         </main>
     );
 }
-
 
