@@ -1,1 +1,90 @@
 @import "tailwindcss";
+
+/* Mid-century theme: warm paper, olive, mustard, terracotta, and ink. */
+:root {
+  --paper: #fff8e8;
+  --cream: #f4e8cc;
+  --ink: #29251f;
+  --muted: #756b5e;
+  --olive: #66805b;
+  --mustard: #e9b949;
+  --terracotta: #d65a3a;
+}
+
+body {
+  background: var(--cream) !important;
+  color: var(--ink) !important;
+  font-family: 'Trebuchet MS', 'Avenir Next', 'Century Gothic', Arial, sans-serif;
+}
+
+button, input, select, textarea { font-family: inherit; }
+button { border-radius: 0 !important; }
+h1, h2, h3, h4, h5, h6 { font-family: 'Century Gothic', 'Trebuchet MS', Arial, sans-serif; letter-spacing: -0.025em; }
+label, button, th, nav, header { letter-spacing: 0.01em; }
+
+/* Shared dark-shell utilities become the same warm storefront everywhere. */
+.bg-zinc-950, .bg-\[\#111113\], .bg-zinc-900 { background-color: var(--paper) !important; }
+.text-zinc-100, .text-zinc-200, .text-white { color: var(--ink) !important; }
+.text-zinc-300, .text-zinc-400, .text-zinc-500 { color: var(--muted) !important; }
+.border-zinc-800, .border-zinc-700 { border-color: var(--ink) !important; }
+.border-indigo-600, .border-indigo-500, .bg-indigo-600 { border-color: var(--terracotta) !important; background-color: var(--terracotta) !important; }
+.text-indigo-400, .text-indigo-300 { color: var(--terracotta) !important; }
+.border-violet-500, .border-violet-400 { border-color: var(--terracotta) !important; }
+.bg-violet-600, .bg-violet-500 { background-color: var(--terracotta) !important; }
+.text-violet-300, .text-violet-400 { color: var(--terracotta) !important; }
+.hover\:bg-violet-500:hover { background-color: #b9472e !important; }
+.hover\:border-violet-500:hover { border-color: #b9472e !important; }
+.accent-violet-500, .accent-indigo-600 { accent-color: var(--terracotta) !important; }
+
+header {
+  background: var(--mustard) !important;
+  border-color: var(--ink) !important;
+  box-shadow: 0 4px 0 var(--ink);
+}
+header, header * , header a:hover, header button:hover { color: #000 !important; }
+.top-nav-action, .top-nav-action:hover { color: #fff8e8 !important; }
+.marketplace-button, .marketplace-button:hover { color: #fff8e8 !important; }
+.marketplace-button:disabled { color: #756b5e !important; }
+
+@keyframes snackbar-slide {
+  0% { opacity: 0; transform: translate(-50%, 130%); }
+  14% { opacity: 1; transform: translate(-50%, 0); }
+  82% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 130%); }
+}
+.snackbar-slide { animation: snackbar-slide 3s ease-in-out both; }
+
+aside { background: var(--olive) !important; border-color: var(--ink) !important; }
+aside * { color: var(--paper); }
+aside input { background: var(--paper) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+aside button:hover, aside button.bg-violet-500\/15 { background: var(--mustard) !important; color: var(--ink) !important; }
+
+main { background: var(--cream); }
+main section, main article, main form {
+  border-color: var(--ink) !important;
+}
+main table { background: var(--paper); }
+main th { background: var(--olive); color: var(--paper) !important; }
+main td { border-color: #cbbd9f !important; }
+
+input, select, textarea {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border-color: var(--ink) !important;
+}
+
+.shadow-2xl { box-shadow: 8px 8px 0 var(--ink) !important; }
+
+/* Keep every semantic state readable against the new warm surfaces. */
+a { color: var(--ink); }
+a:hover { color: #7b2f21; }
+.text-violet-300, .text-violet-400, .text-purple-300, .text-emerald-300,
+.text-green-300, .text-red-300, .text-red-400, .text-yellow-300 { color: var(--ink) !important; }
+.bg-red-500\/10, .bg-indigo-500\/10, .bg-violet-500\/15 { background-color: #ead6b2 !important; }
+button { color: var(--ink); }
+button:disabled { color: #756b5e !important; background-color: #d8ccb3 !important; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+a:focus-visible { outline: 3px solid #7b2f21; outline-offset: 2px; }
+aside button { color: var(--paper) !important; }
+aside button:hover, aside button:focus-visible { color: var(--ink) !important; }
+::placeholder { color: #756b5e !important; opacity: 1; }
