@@ -61,6 +61,7 @@ function CatalogApp() {
   const [cartLoading, setCartLoading] = useState(true);
   const [cartError, setCartError] = useState('');
   const [cartPending, setCartPending] = useState(false);
+  const [snackbar, setSnackbar] = useState('');
   const page = pageDetails[pathname] ?? { label: 'Page Not Found', description: 'The page you requested does not exist.' };
 
   useEffect(() => {
@@ -80,6 +81,7 @@ function CatalogApp() {
       const path = `/carts/mine/products/${productId}`;
       const response = remove ? await api.delete(path) : await api.post(path);
       if (isCurrent()) setCart(response.status === 204 ? null : response.data);
+      if (!remove && isCurrent()) setSnackbar('Added to your cart');
     } catch (err) {
       if (isCurrent()) setCartError(err.message);
     } finally {
@@ -87,27 +89,28 @@ function CatalogApp() {
     }
   }
 
+  useEffect(() => {
+    if (!snackbar) return undefined;
+    const timeout = window.setTimeout(() => setSnackbar(''), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [snackbar]);
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="grid min-h-[73px] grid-cols-[1fr_auto] items-center border-b border-zinc-800 px-5 py-4 sm:grid-cols-3 sm:px-6 lg:px-16">
-        <Link className="justify-self-start font-semibold text-zinc-200 transition hover:text-indigo-400" to="/">The Catalog</Link>
-        <p className="hidden justify-self-center text-sm text-zinc-400 sm:block">Product management</p>
+      <header className="grid min-h-[78px] grid-cols-[1fr_auto] items-center border-b-2 border-zinc-800 px-5 py-4 sm:grid-cols-3 sm:px-6 lg:px-16">
+        <Link className="group flex items-center gap-3 justify-self-start font-bold uppercase tracking-[.12em] text-zinc-900" to="/">
+          <span className="grid size-9 place-items-center rounded-full border-2 border-[#29251f] bg-[#d65a3a] text-sm text-[#fff8e8] shadow-[3px_3px_0_#29251f] transition group-hover:rotate-12" aria-hidden="true">TC</span>
+          <span>The Catalog</span>
+        </Link>
+        <p className="hidden justify-self-center text-xs font-bold uppercase tracking-[.2em] text-zinc-900 sm:block">Objects with character</p>
         <div className="flex items-center justify-self-end gap-2">
-          {isAdmin && <Link className="border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-indigo-400" to="/add">Add Book</Link>}
-          <Link className="border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-indigo-400" to="/cart">Cart ({cart?.products?.length ?? 0})</Link>
-          <button className="cursor-pointer border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-red-500/60 hover:bg-red-500/10 hover:text-red-400" type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }}>Logout</button>
+          <Link className="border-2 border-[#29251f] bg-[#fff8e8] px-3 py-2 text-sm font-bold text-zinc-900 shadow-[3px_3px_0_#29251f] transition hover:-translate-y-0.5 hover:bg-[#f4e8cc]" to="/cart">Cart ({cart?.products?.length ?? 0})</Link>
+          <button className="top-nav-action cursor-pointer border-2 border-[#29251f] bg-[#29251f] px-3 py-2 text-sm font-bold text-[#fff8e8] shadow-[3px_3px_0_#29251f] transition hover:-translate-y-0.5 hover:bg-[#b9472e]" type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }}>Logout</button>
         </div>
       </header>
       <div className="grid min-h-[calc(100vh-73px)] grid-cols-1 min-[801px]:grid-cols-[220px_minmax(0,1fr)]">
         <SideMenu pages={inventoryPages} />
-        <main className="mx-auto w-full max-w-[1180px] px-4 py-9 sm:px-6 sm:py-11" id="main-content">
-          <div className="mb-8 flex items-start justify-between gap-6 min-[561px]:items-end">
-            <div>
-              <p className="mb-1.5 text-[0.72rem] font-bold tracking-[0.14em] text-indigo-400 uppercase">Product catalog</p>
-              <h1 className="m-0 text-4xl leading-[1.1] font-bold tracking-[-0.035em] sm:text-[2.5rem]">{page.label}</h1>
-              <p className="mt-2 text-sm text-zinc-400">{page.description}</p>
-            </div>
-          </div>
+        <main className="mx-auto w-full px-4 py-9 sm:px-6 sm:py-11" id="main-content">
           <Routes>
             <Route path="/" element={<HomePage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} onAdd={() => navigate('/add')} />} />
             <Route path="/inventory/album" element={<AlbumsPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
@@ -121,6 +124,7 @@ function CatalogApp() {
           </Routes>
         </main>
       </div>
+      {snackbar && <div className="snackbar-slide fixed bottom-6 left-1/2 z-50 -translate-x-1/2 border-2 border-[#29251f] bg-[#66805b] px-5 py-3 text-sm font-bold text-[#fff8e8] shadow-[5px_5px_0_#29251f]" role="status" aria-live="polite">{snackbar}</div>}
     </div>
   );
 }
