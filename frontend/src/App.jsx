@@ -6,30 +6,14 @@ import Login from './Login.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import useAuth from './useAuth.js';
 import SideMenu from './components/SideMenu.jsx';
-import AlbumsPage from './pages/AlbumsPage.jsx';
 import BooksPage from './pages/BooksPage.jsx';
 import CartPage from './pages/CartPage.jsx';
-import DiscMagsPage from './pages/DiscMagsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
-import MagazinesPage from './pages/MagazinesPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
-import TicketsPage from './pages/TicketsPage.jsx';
-
-const inventoryPages = [
-  { id: 'album', label: 'Albums', path: '/inventory/album' },
-  { id: 'book', label: 'Books', path: '/inventory/book' },
-  { id: 'discMag', label: 'Disc Mags', path: '/inventory/discmag' },
-  { id: 'magazine', label: 'Magazines', path: '/inventory/magazine' },
-  { id: 'ticket', label: 'Tickets', path: '/inventory/ticket' }
-];
+import { catalogCategories } from './catalogConfig.js';
 
 const pageDetails = {
   '/': { label: 'Product Catalog', description: 'Choose a product type to browse and manage.' },
-  '/inventory/album': { label: 'Albums', description: 'Manage your musical album collection.' },
-  '/inventory/book': { label: 'Books', description: 'Manage your book collection.' },
-  '/inventory/discmag': { label: 'Disc Mags', description: 'Manage your disc magazine collection.' },
-  '/inventory/magazine': { label: 'Magazines', description: 'Manage your magazine collection.' },
-  '/inventory/ticket': { label: 'Tickets', description: 'Manage your ticket collection.' },
   '/cart': { label: 'Shopping Cart', description: 'Review the products in your cart.' }
 };
 
@@ -109,16 +93,11 @@ function CatalogApp() {
         </div>
       </header>
       <div className="grid min-h-[calc(100vh-73px)] grid-cols-1 min-[801px]:grid-cols-[220px_minmax(0,1fr)]">
-        <SideMenu pages={inventoryPages} />
+        <SideMenu pages={catalogCategories} />
         <main className="mx-auto w-full px-4 py-9 sm:px-6 sm:py-11" id="main-content">
           <Routes>
             <Route path="/" element={<HomePage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} onAdd={() => navigate('/add')} />} />
-            <Route path="/inventory/album" element={<AlbumsPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
-            <Route path="/inventory/book" element={<BooksPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
             <Route path="/add" element={isAdmin ? <BooksPage directAdd canManage={isAdmin} /> : <p role="alert">Administrator access is required.</p>} />
-            <Route path="/inventory/discmag" element={<DiscMagsPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
-            <Route path="/inventory/magazine" element={<MagazinesPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
-            <Route path="/inventory/ticket" element={<TicketsPage onAddToCart={changeCart} cartPending={cartLoading || cartPending} canManage={isAdmin} />} />
             <Route path="/cart" element={<CartPage cart={cart} loading={cartLoading} error={cartError} pending={cartPending} onRemove={productId => changeCart(productId, true)} />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

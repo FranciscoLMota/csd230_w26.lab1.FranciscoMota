@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '../api.js';
+import { catalogApiResources } from '../catalogConfig.js';
 
-const sources = [
-  ['album', 'Albums', '/albums'], ['book', 'Books', '/books'],
-  ['discmag', 'Disc Mags', '/discmags'], ['magazine', 'Magazines', '/magazines'],
-  ['ticket', 'Tickets', '/tickets']
-];
-
-function normalize(items, type, label) {
+function normalizeProducts(items, type, label) {
   return items.map(item => ({
     ...item, type, label,
     name: item.title || item.description || 'Untitled item',
@@ -27,7 +22,7 @@ export default function HomePage({ onAddToCart, cartPending, canManage, onAdd })
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all(sources.map(([type, label, path]) => api.get(path).then(r => normalize(r.data, type, label))))
+    Promise.all(catalogApiResources.map(({ id, label, apiPath }) => api.get(apiPath).then(r => normalizeProducts(r.data, id, label))))
       .then(groups => setProducts(groups.flat()))
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
